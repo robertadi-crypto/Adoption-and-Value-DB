@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adoption-First · Portfolio Dashboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --surface-0: #f4f3ee;
+  --surface-1: #eeede8;
+  --surface-2: #ffffff;
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #898781;
+  --border: rgba(11,11,11,0.10);
+  --border-strong: rgba(11,11,11,0.18);
+  --radius: 8px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface-0: #111110;
+    --surface-1: #1a1a19;
+    --surface-2: #222221;
+    --text-primary: #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted: #898781;
+    --border: rgba(255,255,255,0.10);
+    --border-strong: rgba(255,255,255,0.18);
+  }
+}
+body { font-family: var(--font-sans); background: var(--surface-0); color: var(--text-primary); min-height: 100vh; }
+
+/* TOP NAV */
+.topnav { background: var(--surface-2); border-bottom: 0.5px solid var(--border-strong); padding: 0 28px; display: flex; align-items: center; justify-content: space-between; height: 52px; position: sticky; top: 0; z-index: 50; }
+.topnav-left { display: flex; align-items: center; gap: 10px; }
+.logo-mark { width: 28px; height: 28px; background: #6c47ff; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+.logo-mark span { color: #fff; font-weight: 700; font-size: 13px; }
+.nav-title { font-size: 14px; font-weight: 500; color: var(--text-primary); }
+.nav-subtitle { font-size: 12px; color: var(--text-muted); margin-left: 6px; }
+.nav-right { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 16px; }
+.nav-right span { display: flex; align-items: center; gap: 5px; }
+
+/* VIEW TABS */
+.view-tabs { background: var(--surface-2); border-bottom: 0.5px solid var(--border-strong); padding: 0 28px; display: flex; gap: 4px; }
+.vtab { padding: 10px 18px; font-size: 13px; cursor: pointer; border: none; background: none; color: var(--text-secondary); border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: var(--font-sans); display: flex; align-items: center; gap: 6px; }
+.vtab.active { color: #6c47ff; border-bottom: 2px solid #6c47ff; font-weight: 500; }
+.vtab:hover:not(.active) { color: var(--text-primary); }
+
+/* FILTER BAR */
+.filter-bar { background: var(--surface-2); border-bottom: 0.5px solid var(--border); padding: 12px 28px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.filter-group { display: flex; align-items: center; gap: 6px; }
+.filter-group label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+.filter-group select { font-size: 12px; color: var(--text-primary); background: var(--surface-1); border: 0.5px solid var(--border-strong); border-radius: var(--radius); padding: 5px 28px 5px 10px; cursor: pointer; font-family: var(--font-sans); appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23898781' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; min-width: 130px; }
+.filter-group select:focus { outline: none; border-color: #6c47ff; }
+.filter-divider { width: 1px; height: 20px; background: var(--border-strong); margin: 0 4px; }
+.status-filters { display: flex; gap: 6px; }
+.sf-btn { font-size: 12px; color: var(--text-secondary); border: 0.5px solid var(--border-strong); background: transparent; padding: 5px 12px; border-radius: var(--radius); cursor: pointer; font-family: var(--font-sans); white-space: nowrap; }
+.sf-btn.active { background: #EEEDFE; color: #3C3489; border-color: #6c47ff; }
+.sf-btn:hover:not(.active) { background: var(--surface-1); }
+.clear-btn { font-size: 12px; color: var(--text-muted); background: none; border: none; cursor: pointer; font-family: var(--font-sans); margin-left: 4px; display: flex; align-items: center; gap: 4px; }
+.clear-btn:hover { color: var(--text-primary); }
+.results-count { font-size: 12px; color: var(--text-muted); margin-left: auto; white-space: nowrap; }
+
+/* PAGE BODY */
+.page { padding: 24px 28px 60px; }
+
+/* KPI STRIP */
+.kpi-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 22px; }
+.kpi { background: var(--surface-2); border-radius: 10px; border: 0.5px solid var(--border); padding: 14px 16px; }
+.kpi-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 7px; }
+.kpi-value { font-size: 22px; font-weight: 500; color: var(--text-primary); }
+.kpi-sub { font-size: 11px; margin-top: 4px; }
+.kpi-sub.up { color: #008300; }
+.kpi-sub.dn { color: #e34948; }
+.kpi-sub.warn { color: #eda100; }
+.kpi-sub.purple { color: #6c47ff; }
+
+/* TABLE */
+.table-wrap { background: var(--surface-2); border-radius: 12px; border: 0.5px solid var(--border); overflow: hidden; }
+.customer-table { width: 100%; border-collapse: collapse; }
+.customer-table thead tr { border-bottom: 0.5px solid var(--border-strong); background: var(--surface-1); }
+.customer-table th { font-size: 11px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; padding: 10px 14px; text-align: left; white-space: nowrap; cursor: pointer; user-select: none; }
+.customer-table th:hover { color: var(--text-primary); }
+.customer-table th .sort-icon { opacity: 0.4; margin-left: 3px; font-size: 10px; }
+.customer-table th.sorted .sort-icon { opacity: 1; color: #6c47ff; }
+.customer-table td { padding: 12px 14px; font-size: 13px; color: var(--text-primary); border-bottom: 0.5px solid var(--border); vertical-align: middle; }
+.data-row:hover td { background: var(--surface-1); cursor: pointer; }
+.detail-cell { padding: 0 !important; border-bottom: 0.5px solid var(--border-strong) !important; }
+.detail-panel { display: none; background: var(--surface-1); padding: 20px 24px; }
+.detail-panel.open { display: block; }
+
+/* BADGES */
+.badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: 4px; white-space: nowrap; }
+.badge-healthy { background: #eaf3de; color: #3B6D11; }
+.badge-monitor { background: #FAEEDA; color: #854F0B; }
+.badge-risk { background: #FCEBEB; color: #A32D2D; }
+.badge-region { background: var(--surface-1); color: var(--text-secondary); border: 0.5px solid var(--border-strong); }
+
+/* PRODUCT DOTS */
+.prod-dot-row { display: flex; flex-wrap: wrap; gap: 3px 6px; }
+.prod-dot { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; color: var(--text-secondary); }
+.dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+/* DETAIL */
+.opp-banner { background: #EEEDFE; border-left: 3px solid #6c47ff; border-radius: 0 var(--radius) var(--radius) 0; padding: 10px 14px; font-size: 12px; color: #3C3489; margin-bottom: 16px; line-height: 1.5; }
+.detail-kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+.detail-kpi { background: var(--surface-2); border-radius: var(--radius); padding: 11px 13px; border: 0.5px solid var(--border); }
+.detail-kpi-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+.detail-kpi-val { font-size: 18px; font-weight: 500; color: var(--text-primary); }
+.detail-kpi-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+.prod-rows { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+.prod-rows th { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; padding: 6px 10px; text-align: left; border-bottom: 0.5px solid var(--border-strong); }
+.prod-rows td { padding: 9px 10px; font-size: 12px; border-bottom: 0.5px solid var(--border); }
+.inline-bar-track { height: 5px; background: var(--border-strong); border-radius: 3px; width: 100px; overflow: hidden; }
+.inline-bar-fill { height: 100%; border-radius: 3px; }
+.insight-btn { display: inline-flex; align-items: center; gap: 6px; background: #6c47ff; color: #fff; border: none; border-radius: var(--radius); padding: 8px 16px; font-size: 13px; font-weight: 500; cursor: pointer; font-family: var(--font-sans); }
+.insight-btn:hover { background: #5538d4; }
+.expand-btn { font-size: 11px; color: #6c47ff; border: 0.5px solid #6c47ff; background: transparent; padding: 4px 10px; border-radius: var(--radius); cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-sans); }
+.expand-btn:hover { background: #EEEDFE; }
+
+/* MODAL */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal-box { background: var(--surface-2); border-radius: 14px; border: 0.5px solid var(--border); padding: 28px; width: 580px; max-width: 92vw; }
+.modal-box h2 { font-size: 16px; font-weight: 500; margin-bottom: 5px; }
+.modal-box p { font-size: 13px; color: var(--text-secondary); margin-bottom: 18px; line-height: 1.6; }
+.slide-preview { background: #1a1535; border-radius: 9px; padding: 20px; margin-bottom: 14px; }
+.slide-title { font-size: 13px; font-weight: 500; color: #fff; margin-bottom: 12px; }
+.slide-stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.slide-stat { background: rgba(255,255,255,0.09); border-radius: 6px; padding: 11px 13px; }
+.slide-stat-label { font-size: 10px; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+.slide-stat-val { font-size: 18px; font-weight: 500; color: #fff; }
+.slide-stat-sub { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+.slide-note { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5; }
+.modal-actions { display: flex; gap: 10px; }
+.modal-actions button { flex: 1; padding: 9px; font-size: 13px; border-radius: var(--radius); cursor: pointer; font-family: var(--font-sans); font-weight: 500; }
+.btn-export { background: #6c47ff; color: #fff; border: none; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.btn-export:hover { background: #5538d4; }
+.btn-close { background: transparent; border: 0.5px solid var(--border-strong); color: var(--text-secondary); }
+.btn-close:hover { background: var(--surface-1); }
+
+/* EMPTY STATE */
+.empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); font-size: 14px; }
+
+/* REP VIEW NOTICE */
+.rep-context-bar { background: #EEEDFE; border-bottom: 0.5px solid #c9c3f7; padding: 8px 28px; font-size: 12px; color: #3C3489; display: flex; align-items: center; gap: 8px; }
+</style>
+</head>
+<body>
+
+<div class="topnav">
+  <div class="topnav-left">
+    <div class="logo-mark"><span>m</span></div>
+    <span class="nav-title">Adoption-First Operating Model</span>
+    <span class="nav-subtitle">CSM/AM Excellence · EMEA · Jul 2026</span>
+  </div>
+  <div class="nav-right">
+    <span><i class="ti ti-refresh" style="font-size:14px;"></i> Refreshed monthly</span>
+    <span><i class="ti ti-building" style="font-size:14px;"></i> <span id="nav-accounts">48 accounts</span></span>
+    <span><i class="ti ti-users" style="font-size:14px;"></i> 12 reps</span>
+  </div>
+</div>
+
+<div class="view-tabs">
+  <button class="vtab active" onclick="showView('manager', this)"><i class="ti ti-layout-dashboard" style="font-size:14px;"></i> Manager view</button>
+  <button class="vtab" onclick="showView('rep', this)"><i class="ti ti-user" style="font-size:14px;"></i> Rep view</button>
+</div>
+
+<div id="rep-context-bar" class="rep-context-bar" style="display:none;">
+  <i class="ti ti-user-circle" style="font-size:14px;"></i>
+  <span>Viewing as: <strong id="rep-context-name">Sarah M.</strong> — Account Executive · Southern Europe · 6 accounts</span>
+</div>
+
+<div class="filter-bar">
+  <div class="filter-group">
+    <label>Region</label>
+    <select id="f-region" onchange="applyFilters()">
+      <option value="">All regions</option>
+      <option>Southern Europe</option>
+      <option>Northern Europe</option>
+      <option>Western Europe</option>
+      <option>DACH</option>
+      <option>Benelux</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>Country</label>
+    <select id="f-country" onchange="applyFilters()">
+      <option value="">All countries</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>Manager</label>
+    <select id="f-manager" onchange="applyFilters()">
+      <option value="">All managers</option>
+      <option>Diego R.</option>
+      <option>Anne V.</option>
+      <option>Markus B.</option>
+      <option>Claire D.</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>Rep</label>
+    <select id="f-rep" onchange="applyFilters()">
+      <option value="">All reps</option>
+    </select>
+  </div>
+  <div class="filter-divider"></div>
+  <div class="status-filters">
+    <button class="sf-btn active" id="sf-all" onclick="filterStatus('all')">All</button>
+    <button class="sf-btn" id="sf-risk" onclick="filterStatus('risk')">At risk</button>
+    <button class="sf-btn" id="sf-monitor" onclick="filterStatus('monitor')">Monitor</button>
+    <button class="sf-btn" id="sf-healthy" onclick="filterStatus('healthy')">Healthy</button>
+  </div>
+  <button class="clear-btn" onclick="clearFilters()"><i class="ti ti-x" style="font-size:12px;"></i> Clear</button>
+  <span class="results-count" id="results-count">48 accounts</span>
+</div>
+
+<div class="page">
+  <!-- KPI STRIP -->
+  <div class="kpi-strip" id="kpi-strip">
+    <div class="kpi"><div class="kpi-label">Total ARR</div><div class="kpi-value" id="k-arr">—</div><div class="kpi-sub up" id="k-arr-sub"></div></div>
+    <div class="kpi"><div class="kpi-label">Avg. portfolio ROI</div><div class="kpi-value" id="k-roi">—</div><div class="kpi-sub dn" id="k-roi-sub"></div></div>
+    <div class="kpi"><div class="kpi-label">Accounts at risk</div><div class="kpi-value" id="k-risk">—</div><div class="kpi-sub warn" id="k-risk-sub"></div></div>
+    <div class="kpi"><div class="kpi-label">Avg. CRM adoption</div><div class="kpi-value" id="k-crm">—</div><div class="kpi-sub dn" id="k-crm-sub"></div></div>
+    <div class="kpi"><div class="kpi-label">Unrealised value</div><div class="kpi-value" id="k-unreal">—</div><div class="kpi-sub purple">at full product capacity</div></div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="customer-table">
+      <thead>
+        <tr>
+          <th onclick="sortBy('name')">Account <span class="sort-icon">↕</span></th>
+          <th onclick="sortBy('country')">Country <span class="sort-icon">↕</span></th>
+          <th onclick="sortBy('rep')">AE / CSM <span class="sort-icon">↕</span></th>
+          <th onclick="sortBy('arr')">ARR <span class="sort-icon">↕</span></th>
+          <th onclick="sortBy('mapp')">MAPP <span class="sort-icon">↕</span></th>
+          <th onclick="sortBy('roi')">ROI <span class="sort-icon">↕</span></th>
+          <th>Products</th>
+          <th onclick="sortBy('unrealised')">Unrealised <span class="sort-icon">↕</span></th>
+          <th onclick="sortBy('renewal')">Renewal <span class="sort-icon">↕</span></th>
+          <th onclick="sortBy('status')">Status <span class="sort-icon">↕</span></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="customer-tbody"></tbody>
+    </table>
+    <div class="empty-state" id="empty-state" style="display:none;">No accounts match the selected filters.</div>
+  </div>
+</div>
+
+<!-- INSIGHTS MODAL -->
+<div class="modal-overlay" id="slide-modal">
+  <div class="modal-box">
+    <h2 id="slide-account-name">QBR insights</h2>
+    <p>Ready-made QBR deck generated from live adoption and ROI data. Includes adoption per product, ROI narrative, risk flags, and recommended next steps.</p>
+    <div class="slide-preview">
+      <div class="slide-title" id="slide-preview-title"></div>
+      <div class="slide-stat-row">
+        <div class="slide-stat"><div class="slide-stat-label">Annual ROI</div><div class="slide-stat-val" id="sl-roi"></div><div class="slide-stat-sub">saved hrs vs ARR</div></div>
+        <div class="slide-stat"><div class="slide-stat-label">Monthly value</div><div class="slide-stat-val" id="sl-value"></div><div class="slide-stat-sub">saved hrs × hourly rate</div></div>
+        <div class="slide-stat"><div class="slide-stat-label">Top opportunity</div><div class="slide-stat-val" id="sl-opp" style="font-size:14px;margin-top:4px;"></div><div class="slide-stat-sub" id="sl-uplift"></div></div>
+      </div>
+    </div>
+    <div class="slide-note">Includes: adoption per product · ROI narrative · risk flags · renewal talking points · recommended next steps</div>
+    <div class="modal-actions">
+      <button class="btn-export" onclick="closeModal()"><i class="ti ti-download"></i> Export slides</button>
+      <button class="btn-close" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PROD_COLORS = { WM:'#2a78d6', SVC:'#1baf7a', CRM:'#e34948', DEV:'#eda100', AI:'#6c47ff' };
+
+const allCustomers = [
+  // Southern Europe — Sarah M. (AE)
+  { name:'Acme Logistics Corp', country:'Spain', region:'Southern Europe', rep:'Sarah M.', manager:'Diego R.', arrRaw:892, arr:'$892K', mapp:2847, roiRaw:3.9, roi:'3.9x', renewal:'Sep 2026', renewalSort:3, status:'risk', unrealisedRaw:28, unrealised:'+$28K/mo', value:'$274K', opp:'CRM → 60%', uplift:'+$28K/mo', products:[{n:'WM',pct:78},{n:'SVC',pct:45},{n:'CRM',pct:31},{n:'DEV',pct:22},{n:'AI',pct:18}] },
+  { name:'Iberdrola Group', country:'Spain', region:'Southern Europe', rep:'Sarah M.', manager:'Diego R.', arrRaw:1200, arr:'$1.2M', mapp:4210, roiRaw:4.1, roi:'4.1x', renewal:'Dec 2026', renewalSort:6, status:'healthy', unrealisedRaw:12, unrealised:'+$12K/mo', value:'$411K', opp:'AI → 40%', uplift:'+$12K/mo', products:[{n:'WM',pct:81},{n:'SVC',pct:62},{n:'CRM',pct:55},{n:'DEV',pct:34},{n:'AI',pct:22}] },
+  { name:'Renault Group', country:'France', region:'Western Europe', rep:'Sarah M.', manager:'Diego R.', arrRaw:540, arr:'$540K', mapp:1640, roiRaw:2.1, roi:'2.1x', renewal:'Aug 2026', renewalSort:2, status:'risk', unrealisedRaw:67, unrealised:'+$67K/mo', value:'$94K', opp:'Service + CRM', uplift:'+$67K/mo', products:[{n:'WM',pct:61},{n:'SVC',pct:22},{n:'CRM',pct:18},{n:'DEV',pct:6},{n:'AI',pct:4}] },
+  { name:'Carrefour SA', country:'France', region:'Western Europe', rep:'Sarah M.', manager:'Diego R.', arrRaw:670, arr:'$670K', mapp:1980, roiRaw:2.8, roi:'2.8x', renewal:'Oct 2026', renewalSort:4, status:'monitor', unrealisedRaw:41, unrealised:'+$41K/mo', value:'$155K', opp:'Service + CRM', uplift:'+$41K/mo', products:[{n:'WM',pct:69},{n:'SVC',pct:38},{n:'CRM',pct:21},{n:'DEV',pct:9},{n:'AI',pct:8}] },
+  { name:'Telefónica España', country:'Spain', region:'Southern Europe', rep:'Sarah M.', manager:'Diego R.', arrRaw:2100, arr:'$2.1M', mapp:7300, roiRaw:5.2, roi:'5.2x', renewal:'Mar 2027', renewalSort:9, status:'healthy', unrealisedRaw:8, unrealised:'+$8K/mo', value:'$910K', opp:'AI scale-up', uplift:'+$8K/mo', products:[{n:'WM',pct:88},{n:'SVC',pct:74},{n:'CRM',pct:68},{n:'DEV',pct:51},{n:'AI',pct:29}] },
+  { name:'BNP Paribas', country:'France', region:'Western Europe', rep:'Sarah M.', manager:'Diego R.', arrRaw:890, arr:'$890K', mapp:2550, roiRaw:3.4, roi:'3.4x', renewal:'Nov 2026', renewalSort:5, status:'monitor', unrealisedRaw:22, unrealised:'+$22K/mo', value:'$252K', opp:'CRM → 60%', uplift:'+$22K/mo', products:[{n:'WM',pct:74},{n:'SVC',pct:49},{n:'CRM',pct:33},{n:'DEV',pct:15},{n:'AI',pct:11}] },
+  { name:'Inditex Group', country:'Spain', region:'Southern Europe', rep:'Sarah M.', manager:'Diego R.', arrRaw:1450, arr:'$1.45M', mapp:5100, roiRaw:4.4, roi:'4.4x', renewal:'Feb 2027', renewalSort:8, status:'healthy', unrealisedRaw:15, unrealised:'+$15K/mo', value:'$530K', opp:'Dev + AI', uplift:'+$15K/mo', products:[{n:'WM',pct:83},{n:'SVC',pct:66},{n:'CRM',pct:58},{n:'DEV',pct:29},{n:'AI',pct:17}] },
+
+  // Northern Europe — Lars K. (AE)
+  { name:'Volvo Group', country:'Sweden', region:'Northern Europe', rep:'Lars K.', manager:'Anne V.', arrRaw:1800, arr:'$1.8M', mapp:5800, roiRaw:4.8, roi:'4.8x', renewal:'Jan 2027', renewalSort:7, status:'healthy', unrealisedRaw:9, unrealised:'+$9K/mo', value:'$720K', opp:'AI scale-up', uplift:'+$9K/mo', products:[{n:'WM',pct:86},{n:'SVC',pct:71},{n:'CRM',pct:62},{n:'DEV',pct:44},{n:'AI',pct:21}] },
+  { name:'Maersk Line', country:'Denmark', region:'Northern Europe', rep:'Lars K.', manager:'Anne V.', arrRaw:2400, arr:'$2.4M', mapp:8200, roiRaw:5.5, roi:'5.5x', renewal:'Apr 2027', renewalSort:10, status:'healthy', unrealisedRaw:6, unrealised:'+$6K/mo', value:'$1.1M', opp:'AI scale-up', uplift:'+$6K/mo', products:[{n:'WM',pct:91},{n:'SVC',pct:78},{n:'CRM',pct:72},{n:'DEV',pct:56},{n:'AI',pct:33}] },
+  { name:'Ericsson AB', country:'Sweden', region:'Northern Europe', rep:'Lars K.', manager:'Anne V.', arrRaw:980, arr:'$980K', mapp:3100, roiRaw:3.6, roi:'3.6x', renewal:'Sep 2026', renewalSort:3, status:'monitor', unrealisedRaw:31, unrealised:'+$31K/mo', value:'$292K', opp:'CRM + Dev', uplift:'+$31K/mo', products:[{n:'WM',pct:72},{n:'SVC',pct:44},{n:'CRM',pct:29},{n:'DEV',pct:19},{n:'AI',pct:14}] },
+  { name:'Novo Nordisk', country:'Denmark', region:'Northern Europe', rep:'Lars K.', manager:'Anne V.', arrRaw:760, arr:'$760K', mapp:2300, roiRaw:3.1, roi:'3.1x', renewal:'Aug 2026', renewalSort:2, status:'risk', unrealisedRaw:44, unrealised:'+$44K/mo', value:'$196K', opp:'CRM → 60%', uplift:'+$44K/mo', products:[{n:'WM',pct:65},{n:'SVC',pct:31},{n:'CRM',pct:22},{n:'DEV',pct:11},{n:'AI',pct:9}] },
+
+  // DACH — Petra W. (AE)
+  { name:'Siemens AG', country:'Germany', region:'DACH', rep:'Petra W.', manager:'Markus B.', arrRaw:3200, arr:'$3.2M', mapp:11000, roiRaw:5.8, roi:'5.8x', renewal:'Jun 2027', renewalSort:12, status:'healthy', unrealisedRaw:5, unrealised:'+$5K/mo', value:'$1.55M', opp:'AI scale-up', uplift:'+$5K/mo', products:[{n:'WM',pct:93},{n:'SVC',pct:82},{n:'CRM',pct:76},{n:'DEV',pct:61},{n:'AI',pct:38}] },
+  { name:'Allianz SE', country:'Germany', region:'DACH', rep:'Petra W.', manager:'Markus B.', arrRaw:1100, arr:'$1.1M', mapp:3600, roiRaw:3.8, roi:'3.8x', renewal:'Oct 2026', renewalSort:4, status:'monitor', unrealisedRaw:26, unrealised:'+$26K/mo', value:'$348K', opp:'CRM + Service', uplift:'+$26K/mo', products:[{n:'WM',pct:77},{n:'SVC',pct:52},{n:'CRM',pct:35},{n:'DEV',pct:18},{n:'AI',pct:12}] },
+  { name:'Nestlé SA', country:'Switzerland', region:'DACH', rep:'Petra W.', manager:'Markus B.', arrRaw:1650, arr:'$1.65M', mapp:5500, roiRaw:4.2, roi:'4.2x', renewal:'Feb 2027', renewalSort:8, status:'healthy', unrealisedRaw:18, unrealised:'+$18K/mo', value:'$578K', opp:'Dev + AI', uplift:'+$18K/mo', products:[{n:'WM',pct:84},{n:'SVC',pct:67},{n:'CRM',pct:61},{n:'DEV',pct:32},{n:'AI',pct:19}] },
+  { name:'Deutsche Bank', country:'Germany', region:'DACH', rep:'Petra W.', manager:'Markus B.', arrRaw:820, arr:'$820K', mapp:2600, roiRaw:2.6, roi:'2.6x', renewal:'Jul 2026', renewalSort:1, status:'risk', unrealisedRaw:55, unrealised:'+$55K/mo', value:'$177K', opp:'CRM → 50%', uplift:'+$55K/mo', products:[{n:'WM',pct:58},{n:'SVC',pct:28},{n:'CRM',pct:17},{n:'DEV',pct:8},{n:'AI',pct:5}] },
+
+  // Benelux — Marie D. (AE)
+  { name:'Philips NV', country:'Netherlands', region:'Benelux', rep:'Marie D.', manager:'Claire D.', arrRaw:1350, arr:'$1.35M', mapp:4400, roiRaw:4.0, roi:'4.0x', renewal:'Dec 2026', renewalSort:6, status:'healthy', unrealisedRaw:14, unrealised:'+$14K/mo', value:'$465K', opp:'Dev + AI', uplift:'+$14K/mo', products:[{n:'WM',pct:80},{n:'SVC',pct:63},{n:'CRM',pct:57},{n:'DEV',pct:28},{n:'AI',pct:16}] },
+  { name:'ING Group', country:'Netherlands', region:'Benelux', rep:'Marie D.', manager:'Claire D.', arrRaw:940, arr:'$940K', mapp:3000, roiRaw:3.3, roi:'3.3x', renewal:'Sep 2026', renewalSort:3, status:'monitor', unrealisedRaw:33, unrealised:'+$33K/mo', value:'$258K', opp:'CRM + Dev', uplift:'+$33K/mo', products:[{n:'WM',pct:71},{n:'SVC',pct:46},{n:'CRM',pct:30},{n:'DEV',pct:14},{n:'AI',pct:10}] },
+  { name:'AB InBev', country:'Belgium', region:'Benelux', rep:'Marie D.', manager:'Claire D.', arrRaw:2000, arr:'$2.0M', mapp:6700, roiRaw:4.6, roi:'4.6x', renewal:'Mar 2027', renewalSort:9, status:'healthy', unrealisedRaw:11, unrealised:'+$11K/mo', value:'$768K', opp:'AI scale-up', uplift:'+$11K/mo', products:[{n:'WM',pct:87},{n:'SVC',pct:72},{n:'CRM',pct:65},{n:'DEV',pct:47},{n:'AI',pct:24}] },
+  { name:'Proximus', country:'Belgium', region:'Benelux', rep:'Marie D.', manager:'Claire D.', arrRaw:610, arr:'$610K', mapp:1850, roiRaw:2.4, roi:'2.4x', renewal:'Aug 2026', renewalSort:2, status:'risk', unrealisedRaw:49, unrealised:'+$49K/mo', value:'$122K', opp:'Service + CRM', uplift:'+$49K/mo', products:[{n:'WM',pct:56},{n:'SVC',pct:24},{n:'CRM',pct:16},{n:'DEV',pct:7},{n:'AI',pct:6}] },
+
+  // Western Europe additions
+  { name:'LVMH Group', country:'France', region:'Western Europe', rep:'Claire F.', manager:'Claire D.', arrRaw:2800, arr:'$2.8M', mapp:9200, roiRaw:5.1, roi:'5.1x', renewal:'May 2027', renewalSort:11, status:'healthy', unrealisedRaw:7, unrealised:'+$7K/mo', value:'$1.19M', opp:'AI scale-up', uplift:'+$7K/mo', products:[{n:'WM',pct:90},{n:'SVC',pct:76},{n:'CRM',pct:70},{n:'DEV',pct:53},{n:'AI',pct:31}] },
+  { name:'Airbus SE', country:'France', region:'Western Europe', rep:'Claire F.', manager:'Claire D.', arrRaw:1700, arr:'$1.7M', mapp:5600, roiRaw:4.3, roi:'4.3x', renewal:'Jan 2027', renewalSort:7, status:'healthy', unrealisedRaw:13, unrealised:'+$13K/mo', value:'$607K', opp:'Dev + AI', uplift:'+$13K/mo', products:[{n:'WM',pct:85},{n:'SVC',pct:68},{n:'CRM',pct:60},{n:'DEV',pct:38},{n:'AI',pct:20}] },
+  { name:'Orange SA', country:'France', region:'Western Europe', rep:'Claire F.', manager:'Claire D.', arrRaw:730, arr:'$730K', mapp:2200, roiRaw:2.7, roi:'2.7x', renewal:'Oct 2026', renewalSort:4, status:'risk', unrealisedRaw:52, unrealised:'+$52K/mo', value:'$163K', opp:'CRM → 55%', uplift:'+$52K/mo', products:[{n:'WM',pct:63},{n:'SVC',pct:29},{n:'CRM',pct:19},{n:'DEV',pct:10},{n:'AI',pct:7}] },
+];
+
+// populate country and rep dropdowns
+function populateDropdowns() {
+  const countries = [...new Set(allCustomers.map(c => c.country))].sort();
+  const reps = [...new Set(allCustomers.map(c => c.rep))].sort();
+  const cSel = document.getElementById('f-country');
+  const rSel = document.getElementById('f-rep');
+  countries.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; cSel.appendChild(o); });
+  reps.forEach(r => { const o = document.createElement('option'); o.value = r; o.textContent = r; rSel.appendChild(o); });
+}
+
+let currentStatus = 'all';
+let currentSort = { key: null, dir: 1 };
+let currentView = 'manager';
+let openRow = null;
+
+function getFiltered() {
+  const region = document.getElementById('f-region').value;
+  const country = document.getElementById('f-country').value;
+  const manager = document.getElementById('f-manager').value;
+  const rep = document.getElementById('f-rep').value;
+  return allCustomers.filter(c => {
+    if (region && c.region !== region) return false;
+    if (country && c.country !== country) return false;
+    if (manager && c.manager !== manager) return false;
+    if (rep && c.rep !== rep) return false;
+    if (currentStatus !== 'all' && c.status !== currentStatus) return false;
+    if (currentView === 'rep') {
+      const repSel = document.getElementById('f-rep').value || 'Sarah M.';
+      if (c.rep !== repSel) return false;
+    }
+    return true;
+  });
+}
+
+function applyFilters() {
+  openRow = null;
+  renderTable();
+}
+
+function filterStatus(s) {
+  currentStatus = s;
+  ['all','risk','monitor','healthy'].forEach(id => {
+    document.getElementById('sf-' + id).classList.toggle('active', id === s);
+  });
+  openRow = null;
+  renderTable();
+}
+
+function clearFilters() {
+  document.getElementById('f-region').value = '';
+  document.getElementById('f-country').value = '';
+  document.getElementById('f-manager').value = '';
+  document.getElementById('f-rep').value = '';
+  currentStatus = 'all';
+  ['all','risk','monitor','healthy'].forEach(id => document.getElementById('sf-' + id).classList.toggle('active', id === 'all'));
+  openRow = null;
+  renderTable();
+}
+
+function sortBy(key) {
+  if (currentSort.key === key) currentSort.dir *= -1;
+  else { currentSort.key = key; currentSort.dir = 1; }
+  document.querySelectorAll('.customer-table th').forEach(th => th.classList.remove('sorted'));
+  event.currentTarget.classList.add('sorted');
+  renderTable();
+}
+
+function statusBadge(s) {
+  if (s === 'healthy') return '<span class="badge badge-healthy">Healthy</span>';
+  if (s === 'monitor') return '<span class="badge badge-monitor">Monitor</span>';
+  if (s === 'risk') return '<span class="badge badge-risk">At risk</span>';
+  return '';
+}
+
+function renderTable() {
+  let data = getFiltered();
+  if (currentSort.key) {
+    data = [...data].sort((a, b) => {
+      let av = a[currentSort.key], bv = b[currentSort.key];
+      if (currentSort.key === 'arr') { av = a.arrRaw; bv = b.arrRaw; }
+      if (currentSort.key === 'roi') { av = a.roiRaw; bv = b.roiRaw; }
+      if (currentSort.key === 'unrealised') { av = a.unrealisedRaw; bv = b.unrealisedRaw; }
+      if (currentSort.key === 'renewal') { av = a.renewalSort; bv = b.renewalSort; }
+      if (currentSort.key === 'status') { const o = {risk:0,monitor:1,healthy:2}; av = o[a.status]; bv = o[b.status]; }
+      if (typeof av === 'string') return av.localeCompare(bv) * currentSort.dir;
+      return (av - bv) * currentSort.dir;
+    });
+  }
+
+  const tbody = document.getElementById('customer-tbody');
+  const empty = document.getElementById('empty-state');
+  tbody.innerHTML = '';
+
+  if (data.length === 0) {
+    empty.style.display = '';
+    updateKPIs([]);
+    document.getElementById('results-count').textContent = '0 accounts';
+    document.getElementById('nav-accounts').textContent = '0 accounts';
+    return;
+  }
+  empty.style.display = 'none';
+  document.getElementById('results-count').textContent = data.length + ' account' + (data.length !== 1 ? 's' : '');
+  document.getElementById('nav-accounts').textContent = data.length + ' accounts';
+  updateKPIs(data);
+
+  data.forEach((c, i) => {
+    const realIdx = allCustomers.indexOf(c);
+    const miniProds = c.products.map(p =>
+      `<span class="prod-dot"><span class="dot" style="background:${PROD_COLORS[p.n]};"></span>${p.n} <strong style="font-weight:500;">${p.pct}%</strong></span>`
+    ).join('');
+
+    const tr = document.createElement('tr');
+    tr.className = 'data-row';
+    tr.onclick = () => toggleDetail(realIdx);
+    tr.innerHTML = `
+      <td><span style="font-weight:500;">${c.name}</span></td>
+      <td>${c.country}</td>
+      <td style="white-space:nowrap;">${c.rep}<br><span style="font-size:11px;color:var(--text-muted);">${c.manager}</span></td>
+      <td style="font-weight:500;">${c.arr}</td>
+      <td>${c.mapp.toLocaleString()}</td>
+      <td style="font-weight:500;">${c.roi}</td>
+      <td><div class="prod-dot-row">${miniProds}</div></td>
+      <td style="color:#6c47ff;font-weight:500;">${c.unrealised}</td>
+      <td style="white-space:nowrap;font-size:12px;${c.renewalSort <= 3 ? 'color:#e34948;font-weight:500;' : ''}">${c.renewal}</td>
+      <td>${statusBadge(c.status)}</td>
+      <td><button class="expand-btn" onclick="event.stopPropagation();openInsights(${realIdx})"><i class="ti ti-presentation"></i> Insights</button></td>
+    `;
+    tbody.appendChild(tr);
+
+    const prodDetailRows = c.products.map(p => {
+      const pStatus = p.pct > 60 ? '<span class="badge badge-healthy">Healthy</span>' : p.pct > 35 ? '<span class="badge badge-monitor">Monitor</span>' : '<span class="badge badge-risk">At risk</span>';
+      const pTrend = p.pct > 60 ? '<span style="color:#008300;">↑ growing</span>' : p.pct > 40 ? '<span style="color:var(--text-muted);">→ stable</span>' : '<span style="color:#e34948;">↓ at risk</span>';
+      return `<tr>
+        <td style="font-weight:500;">${p.n}</td>
+        <td style="font-weight:500;">${p.pct}%</td>
+        <td><div class="inline-bar-track"><div class="inline-bar-fill" style="width:${p.pct}%;background:${PROD_COLORS[p.n]};"></div></div></td>
+        <td>${pTrend}</td>
+        <td>${Math.round(c.mapp * p.pct / 100).toLocaleString()}</td>
+        <td>${pStatus}</td>
+      </tr>`;
+    }).join('');
+
+    const detailTr = document.createElement('tr');
+    detailTr.id = `detail-row-${realIdx}`;
+    const renewalWarn = c.renewalSort <= 3 ? ' Renewal imminent — proactive intervention recommended.' : '';
+    detailTr.innerHTML = `<td colspan="11" class="detail-cell"><div class="detail-panel" id="panel-${realIdx}">
+      <div class="opp-banner"><strong>Adoption opportunity · ${c.opp}:</strong> Closing the gap unlocks an estimated <strong>${c.uplift}</strong> in additional monthly customer value.${renewalWarn}</div>
+      <div class="detail-kpi-row">
+        <div class="detail-kpi"><div class="detail-kpi-label">Annual ROI</div><div class="detail-kpi-val">${c.roi}</div><div class="detail-kpi-sub">saved hrs vs ARR</div></div>
+        <div class="detail-kpi"><div class="detail-kpi-label">Monthly value</div><div class="detail-kpi-val">${c.value}</div><div class="detail-kpi-sub">across all products</div></div>
+        <div class="detail-kpi"><div class="detail-kpi-label">MAPP</div><div class="detail-kpi-val">${c.mapp.toLocaleString()}</div><div class="detail-kpi-sub">monthly active paying people</div></div>
+        <div class="detail-kpi"><div class="detail-kpi-label">AE / Manager</div><div class="detail-kpi-val" style="font-size:15px;">${c.rep}</div><div class="detail-kpi-sub">${c.manager} · ${c.region}</div></div>
+      </div>
+      <table class="prod-rows">
+        <thead><tr><th>Product</th><th>Adoption</th><th></th><th>Trend</th><th>Active users</th><th>Status</th></tr></thead>
+        <tbody>${prodDetailRows}</tbody>
+      </table>
+      <button class="insight-btn" onclick="openInsights(${realIdx})"><i class="ti ti-presentation"></i> Generate QBR insight slides</button>
+    </div></td>`;
+    tbody.appendChild(detailTr);
+  });
+}
+
+function updateKPIs(data) {
+  if (data.length === 0) {
+    ['k-arr','k-roi','k-risk','k-crm','k-unreal'].forEach(id => document.getElementById(id).textContent = '—');
+    return;
+  }
+  const totalArr = data.reduce((s, c) => s + c.arrRaw, 0);
+  const avgRoi = (data.reduce((s, c) => s + c.roiRaw, 0) / data.length).toFixed(1);
+  const atRisk = data.filter(c => c.status === 'risk').length;
+  const avgCrm = Math.round(data.reduce((s, c) => s + c.products.find(p => p.n === 'CRM').pct, 0) / data.length);
+  const totalUnreal = data.reduce((s, c) => s + c.unrealisedRaw, 0);
+
+  document.getElementById('k-arr').textContent = totalArr >= 1000 ? '$' + (totalArr/1000).toFixed(1) + 'M' : '$' + totalArr + 'K';
+  document.getElementById('k-roi').textContent = avgRoi + 'x';
+  document.getElementById('k-risk').textContent = atRisk;
+  document.getElementById('k-crm').textContent = avgCrm + '%';
+  document.getElementById('k-unreal').textContent = totalUnreal >= 1000 ? '$' + (totalUnreal/1000).toFixed(1) + 'M/mo' : '$' + totalUnreal + 'K/mo';
+
+  document.getElementById('k-arr-sub').textContent = data.length + ' accounts';
+  document.getElementById('k-roi-sub').textContent = 'avg across portfolio';
+  document.getElementById('k-risk-sub').textContent = atRisk + ' need intervention';
+  document.getElementById('k-crm-sub').textContent = 'lowest-adopted product';
+}
+
+function toggleDetail(idx) {
+  const panel = document.getElementById('panel-' + idx);
+  if (!panel) return;
+  if (openRow === idx) { panel.classList.remove('open'); openRow = null; }
+  else {
+    if (openRow !== null) { const p = document.getElementById('panel-' + openRow); if (p) p.classList.remove('open'); }
+    panel.classList.add('open');
+    openRow = idx;
+  }
+}
+
+function openInsights(idx) {
+  const c = allCustomers[idx];
+  document.getElementById('slide-account-name').textContent = 'QBR insights · ' + c.name;
+  document.getElementById('slide-preview-title').textContent = c.name + ' · QBR Jul 2026';
+  document.getElementById('sl-roi').textContent = c.roi;
+  document.getElementById('sl-value').textContent = c.value;
+  document.getElementById('sl-opp').textContent = c.opp;
+  document.getElementById('sl-uplift').textContent = c.uplift + ' potential uplift';
+  document.getElementById('slide-modal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('slide-modal').classList.remove('open'); }
+
+function showView(v, el) {
+  currentView = v;
+  document.querySelectorAll('.vtab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const bar = document.getElementById('rep-context-bar');
+  if (v === 'rep') {
+    const repSel = document.getElementById('f-rep').value || 'Sarah M.';
+    if (!document.getElementById('f-rep').value) document.getElementById('f-rep').value = 'Sarah M.';
+    document.getElementById('rep-context-name').textContent = repSel;
+    bar.style.display = '';
+  } else {
+    bar.style.display = 'none';
+    document.getElementById('f-rep').value = '';
+  }
+  openRow = null;
+  renderTable();
+}
+
+populateDropdowns();
+renderTable();
+</script>
+</body>
+</html>
